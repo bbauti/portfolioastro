@@ -19,6 +19,9 @@ export default defineNuxtConfig({
   },
   // Plain HTML with no framework JavaScript; app.vue adds one small inline script.
   routeRules: { '/**': { noScripts: true } },
+  // Template comments ship, so <!--email_off--> reaches Cloudflare: its email obfuscation
+  // would otherwise swap the mailto link for one that needs a decoding script.
+  vue: { compilerOptions: { comments: true } },
   features: { inlineStyles: true },
   experimental: { payloadExtraction: false, prerenderErrorPages: true },
   // Cloudflare Pages already publishes dist/. Production only: `nuxt dev` empties its output dir.
