@@ -8,7 +8,12 @@ const study = caseStudies[index]!
 const next = caseStudies[(index + 1) % caseStudies.length]!
 const host = study.url ? new URL(study.url).host.replace(/^www\./, '') : ''
 
-usePage({ path: workPath(study.slug), title: `${study.name} · ${site.name}`, description: `${study.title}. ${study.role}, ${study.period}.` })
+usePage({
+  path: workPath(study.slug),
+  title: `${study.name} · ${site.name}`,
+  description: `${study.title}. ${study.role}, ${study.period}.`,
+  image: { src: `og-${study.slug}.jpg`, alt: `${study.name}: ${study.title}, next to a screenshot of the site.` },
+})
 </script>
 
 <template>

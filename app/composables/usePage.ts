@@ -1,6 +1,7 @@
 import { mdPath, site } from '#shared/site'
 
-export function usePage({ path, title, description }: { path: string; title: string; description: string }) {
+// image: a 1200×630 card in public; pages without one share the home card.
+export function usePage({ path, title, description, image }: { path: string; title: string; description: string; image?: { src: string; alt: string } }) {
   const url = site.url + path
   useSeoMeta({
     title,
@@ -11,10 +12,10 @@ export function usePage({ path, title, description }: { path: string; title: str
     ogType: 'website',
     ogSiteName: site.name,
     ogLocale: 'en_US',
-    ogImage: `${site.url}/og.png`,
+    ogImage: `${site.url}/${image?.src ?? 'og.png'}`,
     ogImageWidth: 1200,
     ogImageHeight: 630,
-    ogImageAlt: `${site.name}, ${site.role}`,
+    ogImageAlt: image?.alt ?? `${site.name}, ${site.role}`,
     twitterCard: 'summary_large_image',
   })
   useHead({

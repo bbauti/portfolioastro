@@ -10,8 +10,12 @@ export default defineNuxtConfig({
       link: [
         { rel: 'preload', href: '/fonts/inter-4.woff2', as: 'font', type: 'font/woff2', crossorigin: '' },
         { rel: 'icon', href: '/favicon.ico', sizes: '32x32' },
+        { rel: 'icon', href: '/icon.svg', type: 'image/svg+xml' },
+        { rel: 'apple-touch-icon', href: '/apple-touch-icon.png' },
       ],
       meta: [
+        // Home screen label; iOS would otherwise truncate the page title.
+        { name: 'apple-mobile-web-app-title', content: 'Bautista' },
         { name: 'theme-color', content: '#fcfcfd', media: '(prefers-color-scheme: light)' },
         { name: 'theme-color', content: '#0b0b0c', media: '(prefers-color-scheme: dark)' },
       ],
