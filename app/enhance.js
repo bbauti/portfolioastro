@@ -40,8 +40,10 @@
     }
   })
 
+  const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches
+
   // With a mouse, one platter per list glides from row to row instead of each row lighting its own.
-  if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+  if (mouse) {
     for (const list of document.querySelectorAll('.rows')) {
       const off = () => list.removeAttribute('data-on')
       list.dataset.glide = ''
@@ -56,6 +58,89 @@
       list.addEventListener('pointerleave', off)
       addEventListener('pagehide', off)
     }
+  }
+
+  // With a mouse and room in the right margin, the case study's image rides beside the Work list,
+  // trailing the cursor vertically on a soft spring. It never covers the text.
+  const rail = document.querySelector('[data-preview]')?.closest('.rows')
+  if (rail && mouse) {
+    const card = document.createElement('div')
+    card.className = 'preview'
+    card.setAttribute('aria-hidden', 'true')
+    const shots = new Map()
+    for (const row of rail.querySelectorAll('[data-preview]')) {
+      shots.set(row, card.appendChild(Object.assign(new Image(), { alt: '', decoding: 'async' })))
+    }
+    document.body.append(card)
+    // Images load on the first mouse move, so a page load (and Lighthouse) never fetches them.
+    addEventListener('pointermove', () => shots.forEach((img, row) => (img.src = row.dataset.preview)), { once: true })
+
+    let x = 0
+    let h = 0
+    let y = 0
+    let v = 0
+    let goal = 0
+    let last = 0
+    let raf = 0
+    let shown = null
+    const place = () => (card.style.translate = `${x}px ${y}px`)
+    // Spring with a damping ratio of 0.8: trails the cursor and settles without a visible bounce.
+    const frame = (now) => {
+      const dt = Math.min(0.032, (now - last) / 1000)
+      last = now
+      v += (300 * (goal - y) - 2 * Math.sqrt(300) * 0.8 * v) * dt
+      y += v * dt
+      place()
+      raf = Math.abs(goal - y) + Math.abs(v) > 0.1 ? requestAnimationFrame(frame) : 0
+    }
+    // Reduced motion: the card sits level with the hovered row and moves only when the row changes.
+    const aim = (e, row) => {
+      const r = row.getBoundingClientRect()
+      const at = motion.matches ? e.clientY : r.top + r.height / 2
+      goal = Math.min(innerHeight - h - 8, Math.max(8, at - h / 2))
+    }
+    const hide = () => {
+      card.removeAttribute('data-on')
+      shown?.removeAttribute('data-on')
+      shown = null
+    }
+    rail.addEventListener('pointerover', (e) => {
+      const row = e.target.closest('a.row')
+      const shot = shots.get(row)
+      if (!shot) return hide()
+      if (!card.hasAttribute('data-on')) {
+        // The first appearance lands in place, sized to the margin; it never flies in.
+        x = rail.getBoundingClientRect().right + 40
+        const w = Math.min(280, innerWidth - x - 24)
+        if (w < 200) return
+        h = w * 0.75
+        card.style.width = `${w}px`
+        aim(e, row)
+        y = goal
+        v = 0
+        place()
+        card.setAttribute('data-on', '')
+      }
+      if (shot !== shown) {
+        shown?.removeAttribute('data-on')
+        shot.setAttribute('data-on', '')
+        shown = shot
+      }
+    })
+    rail.addEventListener('pointermove', (e) => {
+      const row = e.target.closest('a.row')
+      if (!card.hasAttribute('data-on') || !row) return
+      aim(e, row)
+      if (!motion.matches) {
+        y = goal
+        place()
+      } else if (!raf) {
+        last = performance.now()
+        raf = requestAnimationFrame(frame)
+      }
+    })
+    rail.addEventListener('pointerleave', hide)
+    addEventListener('pagehide', hide)
   }
 
   const status = document.querySelector('[data-copy-status]')

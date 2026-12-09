@@ -68,6 +68,7 @@ useHead({
               :meta="w.years"
               :href="w.slug ? workPath(w.slug) : undefined"
               :vt="w.slug ? `title-${w.slug}` : undefined"
+              :preview="w.image ? `/img/${w.image.src}-640.avif` : undefined"
             />
           </li>
         </ul>
