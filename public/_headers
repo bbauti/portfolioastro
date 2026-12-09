@@ -10,6 +10,3 @@
 
 /img/*
   Cache-Control: public, max-age=2592000
-
-https://v2.bbauti.ar/*
-  X-Robots-Tag: noindex
