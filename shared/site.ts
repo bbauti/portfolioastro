@@ -115,16 +115,17 @@ export const work: Work[] = [
 ]
 
 // `detail` only appears in the Markdown twin, where there is room for it.
-export type Project = { name: string; summary: string; tech: string; href: string; detail: string }
+// image: base name of a 640×480 screenshot in public/img, shown beside the row on hover.
+export type Project = { name: string; summary: string; tech: string; href: string; detail: string; image?: string }
 
 export const projects: Project[] = [
-  { name: 'Impostor', summary: 'Real-time multiplayer party game', tech: 'Nuxt, WebSockets', href: 'https://impostor.bbauti.ar/', detail: 'Live social-deduction game for groups. Nuxt 4, WebSockets, Supabase, Sentry, PWA, Cloudflare Workers. Source: https://github.com/bbauti/impostor' },
-  { name: 'warframe-mcp', summary: 'MCP server for game data, on npm', tech: 'TypeScript, Zod', href: 'https://github.com/bbauti/warframe-mcp', detail: 'MCP server published on npm as @bbauti/warframe-mcp. Gives LLM clients typed tools over game data: items, market prices, drops and world state. TypeScript, Zod.' },
-  { name: 'Gym Tracker', summary: 'Offline-first workout tracker', tech: 'Expo, SQLite', href: 'https://github.com/bbauti/gym-tracker', detail: 'Offline-first workout tracker for iOS and Android with progression suggestions, personal records, timers and notifications. Expo, React Native, Drizzle ORM, SQLite, Skia.' },
-  { name: 'modtracker', summary: 'Live tracking for Modrinth modpacks', tech: 'Nuxt, Nitro', href: 'https://github.com/bbauti/modtracker', detail: 'Tracks Modrinth mods and modpacks, detects changes and streams live updates over WebSockets. Nuxt, Nitro, Drizzle, a background worker, Vitest.' },
-  { name: 'AtlassianBot', summary: 'Daily reports from Jira and Bitbucket', tech: 'Bun, AI SDK', href: 'https://github.com/bbauti/atlassian-bot', detail: 'CLI that turns Bitbucket and Jira activity into daily reports summarized by language models. Bun, TypeScript, AI SDK.' },
-  { name: 'QPC-TUI', summary: 'Terminal news reader over SSH', tech: 'Go, Bubble Tea', href: 'https://github.com/bbauti/qpc-tui', detail: 'Terminal UI news reader for a local news site, served over SSH. Go, Bubble Tea.' },
-  { name: 'Punto Bazar', summary: 'Inventory and sales dashboard', tech: 'SvelteKit, Supabase', href: 'https://github.com/bbauti/dashboard', detail: 'Inventory and sales dashboard built for a programming diploma: stock, cart with tax and shipping, analytics and low-stock alerts. SvelteKit, Supabase.' },
+  { name: 'Impostor', summary: 'Real-time multiplayer party game', tech: 'Nuxt, WebSockets', href: 'https://impostor.bbauti.ar/', detail: 'Live social-deduction game for groups. Nuxt 4, WebSockets, Supabase, Sentry, PWA, Cloudflare Workers. Source: https://github.com/bbauti/impostor', image: 'impostor' },
+  { name: 'warframe-mcp', summary: 'MCP server for game data, on npm', tech: 'TypeScript, Zod', href: 'https://github.com/bbauti/warframe-mcp', detail: 'MCP server published on npm as @bbauti/warframe-mcp. Gives LLM clients typed tools over game data: items, market prices, drops and world state. TypeScript, Zod.', image: 'warframe-mcp' },
+  { name: 'Gym Tracker', summary: 'Offline-first workout tracker', tech: 'Expo, SQLite', href: 'https://github.com/bbauti/gym-tracker', detail: 'Offline-first workout tracker for iOS and Android with progression suggestions, personal records, timers and notifications. Expo, React Native, Drizzle ORM, SQLite, Skia.', image: 'gym' },
+  { name: 'modtracker', summary: 'Live tracking for Modrinth modpacks', tech: 'Nuxt, Nitro', href: 'https://github.com/bbauti/modtracker', detail: 'Tracks Modrinth mods and modpacks, detects changes and streams live updates over WebSockets. Nuxt, Nitro, Drizzle, a background worker, Vitest.', image: 'modtracker' },
+  { name: 'AtlassianBot', summary: 'Daily reports from Jira and Bitbucket', tech: 'Bun, AI SDK', href: 'https://github.com/bbauti/atlassian-bot', detail: 'CLI that turns Bitbucket and Jira activity into daily reports summarized by language models. Bun, TypeScript, AI SDK.', image: 'atlassianbot' },
+  { name: 'QPC-TUI', summary: 'Terminal news reader over SSH', tech: 'Go, Bubble Tea', href: 'https://github.com/bbauti/qpc-tui', detail: 'Terminal UI news reader for a local news site, served over SSH. Go, Bubble Tea.', image: 'qpc' },
+  { name: 'Punto Bazar', summary: 'Inventory and sales dashboard', tech: 'SvelteKit, Supabase', href: 'https://github.com/bbauti/dashboard', detail: 'Inventory and sales dashboard built for a programming diploma: stock, cart with tax and shipping, analytics and low-stock alerts. SvelteKit, Supabase.', image: 'bazar' },
 ]
 
 export const stack: { label: string; items: string }[] = [

@@ -78,7 +78,7 @@ useHead({
         <h2 id="projects" class="label">Projects</h2>
         <ul class="rows">
           <li v-for="p in projects" :key="p.name">
-            <Row :title="p.name" :desc="p.summary" :meta="p.tech" :href="p.href" />
+            <Row :title="p.name" :desc="p.summary" :meta="p.tech" :href="p.href" :preview="p.image ? `/img/${p.image}-640.avif` : undefined" />
           </li>
         </ul>
       </section>

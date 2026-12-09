@@ -544,7 +544,7 @@ a.row:focus-visible::before {
   opacity: 0;
 }
 
-/* Case-study image beside the Work list (enhance.js: mouse only, when the margin has room). */
+/* Screenshot beside the Work and Projects lists (enhance.js: mouse only, when the margin has room). */
 .preview {
   position: fixed;
   top: 0;

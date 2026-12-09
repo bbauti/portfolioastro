@@ -60,15 +60,15 @@
     }
   }
 
-  // With a mouse and room in the right margin, the case study's image rides beside the Work list,
+  // With a mouse and room in the right margin, a row's screenshot rides beside its list,
   // trailing the cursor vertically on a soft spring. It never covers the text.
-  const rail = document.querySelector('[data-preview]')?.closest('.rows')
-  if (rail && mouse) {
+  const rows = document.querySelectorAll('[data-preview]')
+  if (rows.length && mouse) {
     const card = document.createElement('div')
     card.className = 'preview'
     card.setAttribute('aria-hidden', 'true')
     const shots = new Map()
-    for (const row of rail.querySelectorAll('[data-preview]')) {
+    for (const row of rows) {
       shots.set(row, card.appendChild(Object.assign(new Image(), { alt: '', decoding: 'async' })))
     }
     document.body.append(card)
@@ -104,13 +104,13 @@
       shown?.removeAttribute('data-on')
       shown = null
     }
-    rail.addEventListener('pointerover', (e) => {
+    const over = (e) => {
       const row = e.target.closest('a.row')
       const shot = shots.get(row)
       if (!shot) return hide()
       if (!card.hasAttribute('data-on')) {
         // The first appearance lands in place, sized to the margin; it never flies in.
-        x = rail.getBoundingClientRect().right + 40
+        x = e.currentTarget.getBoundingClientRect().right + 40
         const w = Math.min(280, innerWidth - x - 24)
         if (w < 200) return
         h = w * 0.75
@@ -126,8 +126,8 @@
         shot.setAttribute('data-on', '')
         shown = shot
       }
-    })
-    rail.addEventListener('pointermove', (e) => {
+    }
+    const move = (e) => {
       const row = e.target.closest('a.row')
       if (!card.hasAttribute('data-on') || !row) return
       aim(e, row)
@@ -138,8 +138,12 @@
         last = performance.now()
         raf = requestAnimationFrame(frame)
       }
-    })
-    rail.addEventListener('pointerleave', hide)
+    }
+    for (const rail of new Set([...rows].map((row) => row.closest('.rows')))) {
+      rail.addEventListener('pointerover', over)
+      rail.addEventListener('pointermove', move)
+      rail.addEventListener('pointerleave', hide)
+    }
     addEventListener('pagehide', hide)
   }
 
