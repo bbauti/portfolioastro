@@ -1,0 +1,887 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/inter-4.woff2') format('woff2');
+  font-weight: 400 650;
+  font-display: swap;
+}
+
+/* Arial tuned to Inter's metrics, so the font swap doesn't move anything. */
+@font-face {
+  font-family: 'Inter Fallback';
+  src: local('Arial');
+  ascent-override: 90.2%;
+  descent-override: 22.48%;
+  line-gap-override: 0%;
+  size-adjust: 107.4%;
+}
+
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#fcfcfd, #0b0b0c);
+  --fg: light-dark(#1d1d1f, #f5f5f7);
+  --fg-2: light-dark(#6e6e73, #a1a1a6);
+  --line: light-dark(#e6e6eb, #242427);
+  --fill: light-dark(#f0f0f3, #1c1c1f);
+  --fill-2: light-dark(#e6e6eb, #2a2a2e);
+  --hover: light-dark(rgb(0 0 0 / 0.035), rgb(255 255 255 / 0.055));
+  --accent: light-dark(#0066cc, #4da3ff);
+  --edge: light-dark(rgb(0 0 0 / 0.08), rgb(255 255 255 / 0.08));
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  /* Critically damped-ish spring (response 0.4 s, damping 0.85) sampled into linear(). */
+  --spring: linear(0, 0.044, 0.148, 0.276, 0.409, 0.533, 0.642, 0.734, 0.808, 0.866, 0.911, 0.943, 0.967, 0.983, 0.993, 1, 1.004, 1.006, 1.006, 1.006, 1.005, 1.004, 1.003, 1);
+
+  --gutter: 24px;
+  --column: 560px;
+}
+
+@media (prefers-contrast: more) {
+  :root {
+    --fg-2: light-dark(#48484c, #c7c7cc);
+    --line: light-dark(#b8b8bd, #4a4a4f);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-gutter: stable;
+  scroll-padding-top: 72px;
+  background: var(--bg);
+}
+
+body {
+  margin: 0;
+  color: var(--fg);
+  font: 400 15px/1.6 Inter, 'Inter Fallback', system-ui, sans-serif;
+  letter-spacing: -0.006em;
+  font-feature-settings: 'cv11';
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+h1, h2, p, ul, dl, dd, figure {
+  margin: 0;
+  padding: 0;
+}
+
+h1, h2 {
+  font-size: inherit;
+  text-wrap: balance;
+}
+
+p, li, dd {
+  text-wrap: pretty;
+}
+
+ul {
+  list-style: none;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+::selection {
+  background: color-mix(in oklab, var(--accent) 24%, transparent);
+}
+
+/* Keyboard focus is instant: no animation on something used this often. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 6px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.skip {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  z-index: 30;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--fg);
+  color: var(--bg);
+  font-weight: 500;
+  translate: 0 -200%;
+}
+
+.skip:focus-visible {
+  translate: 0;
+}
+
+/* Layout */
+
+.page {
+  max-width: calc(var(--column) + 2 * var(--gutter));
+  margin-inline: auto;
+  padding: clamp(56px, 13vh, 132px) var(--gutter) 40px;
+}
+
+.page-study {
+  padding-top: 24px;
+}
+
+.stack-lg,
+.stack-xl,
+.rows {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.stack-lg {
+  gap: 20px;
+}
+
+.stack-xl {
+  gap: 56px;
+}
+
+.muted {
+  color: var(--fg-2);
+}
+
+.label {
+  margin-bottom: 10px;
+  color: var(--fg-2);
+  font-size: 13px;
+  font-weight: 450;
+  letter-spacing: 0;
+}
+
+/* Masthead */
+
+.masthead {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  margin-bottom: 36px;
+}
+
+.name {
+  font-weight: 550;
+  letter-spacing: -0.012em;
+}
+
+.place {
+  text-align: end;
+}
+
+.clock {
+  font-variant-numeric: tabular-nums;
+}
+
+.clock:not(:empty)::before {
+  content: '· ';
+}
+
+.clock.tip::after {
+  left: auto;
+  right: 0;
+  translate: 0 3px;
+  transform-origin: 100% 100%;
+}
+
+.intro {
+  display: grid;
+  gap: 12px;
+}
+
+/* Pills */
+
+.links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.email {
+  display: flex;
+  gap: 4px;
+}
+
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 32px;
+  padding-inline: 13px;
+  border-radius: 999px;
+  background: var(--fill);
+  font-size: 13.5px;
+  font-weight: 500;
+  letter-spacing: -0.003em;
+  transition:
+    background-color 150ms ease,
+    scale 160ms var(--ease-out);
+}
+
+.pill:active {
+  scale: 0.96;
+}
+
+.pill-arrow {
+  display: inline-block;
+  color: var(--fg-2);
+  transition:
+    translate 220ms var(--ease-out),
+    color 150ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .pill:hover {
+    background: var(--fill-2);
+  }
+
+  .pill:hover .pill-arrow {
+    color: var(--fg);
+  }
+
+  .pill:hover .pill-arrow.ne {
+    translate: 1.5px -1.5px;
+  }
+
+  .pill:hover .pill-arrow.w,
+  .back:hover .pill-arrow.w {
+    translate: -2px 0;
+  }
+}
+
+/* Copy button: icon morph with a blur bridge, tooltip that grows from its trigger. */
+
+.copy {
+  display: none;
+  position: relative;
+  width: 32px;
+  padding: 0;
+  justify-content: center;
+}
+
+@media (scripting: enabled) {
+  .copy {
+    display: inline-flex;
+  }
+}
+
+.copy .i {
+  position: absolute;
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition:
+    opacity 180ms ease,
+    scale 260ms var(--spring),
+    filter 180ms ease;
+}
+
+.copy .i-check,
+.copy[data-copied] .i-copy {
+  opacity: 0;
+  scale: 0.5;
+  filter: blur(3px);
+}
+
+.copy[data-copied] .i-check {
+  opacity: 1;
+  scale: 1;
+  filter: none;
+}
+
+.tip {
+  position: relative;
+}
+
+/* Two tooltips on separate pseudo-elements: the delayed hover hint (::before) never holds back "Copied" (::after). */
+.copy::before,
+.copy::after,
+.tip::after {
+  content: 'Copy email' / '';
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 50%;
+  padding: 3px 8px;
+  border-radius: 7px;
+  background: var(--fg);
+  color: var(--bg);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  translate: -50% 3px;
+  scale: 0.96;
+  transform-origin: 50% 100%;
+  transition:
+    opacity 140ms ease,
+    translate 200ms var(--ease-out),
+    scale 200ms var(--ease-out);
+}
+
+.tip::after {
+  content: attr(data-tip) / '';
+}
+
+.copy::after {
+  content: 'Copied' / '';
+}
+
+.copy[data-failed]::after {
+  content: attr(data-copy) / '';
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .copy:not([data-copied], [data-failed]):hover::before,
+  .tip:hover::after {
+    opacity: 1;
+    translate: -50% 0;
+    scale: 1;
+    transition-delay: 450ms;
+  }
+
+  .clock.tip:hover::after {
+    translate: 0;
+  }
+}
+
+.copy[data-copied]::after,
+.copy[data-failed]::after {
+  opacity: 1;
+  translate: -50% 0;
+  scale: 1;
+  transition-delay: 0ms;
+}
+
+/* Rows */
+
+.row {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-block: 8px;
+  transition:
+    opacity 220ms ease,
+    scale 160ms var(--ease-out);
+}
+
+.row-title {
+  flex-shrink: 0;
+  font-weight: 500;
+}
+
+.row-desc {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--fg-2);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+
+.row-rule {
+  flex: 1 0 12px;
+  align-self: center;
+  height: 1px;
+  background: var(--line);
+  transition: background-color 200ms ease;
+}
+
+.row-meta {
+  flex-shrink: 0;
+  color: var(--fg-2);
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+}
+
+.row-go {
+  flex-shrink: 0;
+  width: 12px;
+  color: var(--fg-2);
+  text-align: end;
+  transition:
+    translate 240ms var(--ease-out),
+    color 150ms ease;
+}
+
+/* The platter sits just outside the text column, like a macOS sidebar selection. */
+a.row::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 -12px;
+  border-radius: 10px;
+  background: var(--hover);
+  opacity: 0;
+  scale: 0.98 0.92;
+  transition:
+    opacity 160ms ease,
+    scale 260ms var(--ease-out);
+}
+
+a.row:active {
+  scale: 0.99;
+}
+
+/* A touch press lights the platter at once, since touch has no hover. */
+a.row:active::before {
+  opacity: 1;
+  scale: 1;
+  transition-duration: 0ms;
+}
+
+/* Keyboard focus lights the platter at once, without the hover easing. */
+a.row:focus-visible {
+  outline: none;
+}
+
+a.row:focus-visible::before {
+  opacity: 1;
+  scale: 1;
+  outline: 2px solid var(--accent);
+  transition: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  a.row:hover::before {
+    opacity: 1;
+    scale: 1;
+  }
+
+  a.row:hover .row-go {
+    color: var(--fg);
+    translate: 2px 0;
+  }
+
+  a.row:hover .row-go.ne {
+    translate: 1.5px -1.5px;
+  }
+
+  a.row:hover .row-rule {
+    background: var(--fill-2);
+  }
+}
+
+.rows[data-glide] {
+  position: relative;
+  isolation: isolate;
+}
+
+.rows[data-glide]::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  inset-inline: -12px;
+  height: var(--h);
+  translate: 0 var(--y);
+  border-radius: 10px;
+  background: var(--hover);
+  opacity: 0;
+  scale: 0.98 0.92;
+  transition:
+    opacity 160ms ease,
+    scale 260ms var(--ease-out),
+    translate 240ms var(--ease-out),
+    height 240ms var(--ease-out);
+}
+
+.rows[data-on]::before {
+  opacity: 1;
+  scale: 1;
+}
+
+/* The first row it lights is reached in place; only later moves glide. */
+.rows[data-instant]::before {
+  transition-property: opacity, scale;
+}
+
+.rows[data-on]:has(a.row:active)::before {
+  scale: 0.99;
+}
+
+/* The list platter replaces each row's own, except for keyboard focus. */
+.rows[data-glide] a.row:not(:focus-visible)::before {
+  opacity: 0;
+}
+
+@media (max-width: 520px) {
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr auto auto;
+    gap: 1px 8px;
+    padding-block: 10px;
+  }
+
+  .row-desc {
+    grid-row: 2;
+    grid-column: 1 / -1;
+    white-space: normal;
+  }
+
+  .row-rule {
+    visibility: hidden;
+  }
+}
+
+/* Definition pairs */
+
+.pairs {
+  display: grid;
+  grid-template-columns: 88px 1fr;
+  gap: 6px 16px;
+}
+
+.pairs dt {
+  color: var(--fg-2);
+}
+
+.link {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  text-decoration-color: var(--fg-2);
+  transition:
+    text-decoration-color 180ms ease,
+    opacity 200ms ease;
+}
+
+/* Text links dim while pressed, like iOS text buttons: instantly on, eased back. */
+.link:active,
+.back:active,
+.footer a:active {
+  opacity: 0.55;
+  transition-duration: 0ms;
+}
+
+/* Case study */
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  padding: 16px max(var(--gutter), (100% - var(--column)) / 2);
+}
+
+.topbar::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: color-mix(in srgb, var(--bg) 86%, transparent);
+  backdrop-filter: blur(14px) saturate(1.6);
+  border-bottom: 1px solid var(--line);
+  opacity: 0;
+}
+
+/* The bar materialises as the page scrolls under it. */
+@supports (animation-timeline: scroll()) {
+  .topbar::before {
+    animation: bar-in linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 72px;
+  }
+}
+
+@supports not (animation-timeline: scroll()) {
+  .topbar::before {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .topbar::before {
+    background: var(--bg);
+    backdrop-filter: none;
+  }
+}
+
+@keyframes bar-in {
+  to {
+    opacity: 1;
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 24px;
+  color: var(--fg-2);
+  font-weight: 500;
+  transition:
+    color 150ms ease,
+    opacity 200ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .back:hover,
+  .footer a:hover {
+    color: var(--fg);
+  }
+
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+}
+
+.study-name {
+  width: fit-content;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.026em;
+}
+
+.study-title {
+  margin-top: 6px;
+  color: var(--fg-2);
+  font-size: 17px;
+  line-height: 1.45;
+  letter-spacing: -0.012em;
+}
+
+.shot {
+  position: relative;
+  margin-inline: -32px;
+  border-radius: 14px;
+  overflow: hidden;
+  background: var(--fill);
+}
+
+/* Hairline on top of the image so it holds its edge on any background. */
+.shot::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: inset 0 0 0 1px var(--edge);
+  pointer-events: none;
+}
+
+@media (max-width: 700px) {
+  .shot {
+    margin-inline: 0;
+    border-radius: 12px;
+  }
+}
+
+.prose {
+  display: grid;
+  gap: 10px;
+}
+
+.prose h2 {
+  font-weight: 600;
+  letter-spacing: -0.012em;
+}
+
+.prose ul {
+  display: grid;
+  gap: 8px;
+}
+
+.prose li {
+  position: relative;
+  padding-left: 18px;
+}
+
+.prose li::before {
+  content: '–';
+  position: absolute;
+  left: 0;
+  color: var(--fg-2);
+}
+
+.study {
+  gap: 40px;
+}
+
+.next {
+  margin-top: 64px;
+}
+
+/* Footer */
+
+.footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 20px;
+  margin-top: 72px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+  color: var(--fg-2);
+  font-size: 13.5px;
+}
+
+.footer-links {
+  display: flex;
+  gap: 18px;
+}
+
+.footer > span:first-child,
+.footer a {
+  display: inline-block;
+  padding-block: 4px;
+}
+
+.footer a {
+  transition:
+    color 150ms ease,
+    opacity 200ms ease;
+}
+
+@media (pointer: coarse) {
+  .pill,
+  .back,
+  .link,
+  .footer a {
+    position: relative;
+  }
+
+  .pill:not(.copy)::before,
+  .back::before,
+  .link::before,
+  .footer a::before {
+    content: '';
+    position: absolute;
+    inset: -7px -3px;
+  }
+}
+
+@media (max-width: 400px) {
+  .pill {
+    padding-inline: 10px;
+    font-size: 13px;
+  }
+}
+
+@media (max-width: 480px) {
+  :root {
+    --gutter: 20px;
+  }
+
+  .pill {
+    padding-inline: 11px;
+  }
+
+  .links {
+    gap: 6px;
+  }
+
+  .stack-xl {
+    gap: 48px;
+  }
+}
+
+/* Motion: content rises out of a soft blur, a few frames apart.
+   It never starts fully transparent, so the first frame already paints text (FCP/LCP). */
+
+@keyframes enter {
+  from {
+    opacity: 0.2;
+    translate: 0 8px;
+    filter: blur(5px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}
+
+.enter {
+  animation: enter 620ms var(--ease-out) both;
+  animation-delay: calc(var(--i, 0) * 65ms);
+}
+
+[data-vt] .enter {
+  animation: none;
+}
+
+/* Page to page: the old page dissolves, shared titles glide into place. */
+@view-transition {
+  navigation: auto;
+}
+
+::view-transition-group(*) {
+  animation-duration: 300ms;
+  animation-timing-function: var(--ease-drawer);
+}
+
+::view-transition-old(root) {
+  animation: 120ms ease both fade reverse;
+}
+
+::view-transition-new(root) {
+  animation: 200ms ease both fade;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  @view-transition {
+    navigation: none;
+  }
+
+  .enter {
+    animation: fade 300ms ease both;
+  }
+
+  *,
+  *::before,
+  *::after {
+    transition-property: opacity, color, background-color, text-decoration-color !important;
+  }
+}
+
+@media print {
+  .topbar,
+  .copy,
+  .skip {
+    display: none;
+  }
+
+  .enter {
+    animation: none;
+  }
+}

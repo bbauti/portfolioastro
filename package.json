@@ -1,45 +1,17 @@
 {
-  "name": "portfolioastro",
+  "name": "bbauti-portfolio",
   "type": "module",
-  "version": "0.0.1",
+  "private": true,
   "scripts": {
-    "dev": "astro dev",
-    "start": "astro dev",
-    "build": "astro check && astro build",
-    "lint": "eslint 'src/**/*.{js,astro}'",
-    "preview": "astro preview",
-    "astro": "astro"
+    "dev": "nuxt dev",
+    "build": "nuxt generate && rm -rf dist/_nuxt && node scripts/check.mjs",
+    "check": "node scripts/check.mjs",
+    "preview": "npx serve dist",
+    "postinstall": "nuxt prepare"
   },
   "dependencies": {
-    "@astrojs/check": "^0.7.0",
-    "@astrojs/sitemap": "^3.1.6",
-    "@iconify-json/devicon": "^1.1.41",
-    "@iconify-json/mdi": "^1.1.66",
-    "@iconify-json/ph": "^1.1.13",
-    "@tailwindcss/vite": "^4.1.18",
-    "@typescript-eslint/eslint-plugin": "^8.0.0",
-    "astro": "^4.11.0",
-    "astro-icon": "^1.1.0",
-    "astro-integration-lottie": "^0.3.0",
-    "astro-robots-txt": "^1.0.0",
-    "astro-seo": "^0.8.3",
-    "gsap": "^3.12.5",
-    "locomotive-scroll": "5.0.0-beta.13",
-    "lottie-web": "^5.12.2",
-    "sharp": "^0.33.4",
-    "split-type": "^0.3.4",
-    "tailwindcss": "^4.1.18",
-    "typescript": "^5.4.5"
-  },
-  "devDependencies": {
-    "@eslint/js": "^9.39.2",
-    "@typescript-eslint/parser": "^8.0.0",
-    "eslint": "^9.3.0",
-    "eslint-plugin-astro": "^1.2.0",
-    "eslint-plugin-better-tailwindcss": "^3.8.0",
-    "eslint-plugin-jsx-a11y": "^6.8.0",
-    "globals": "^16.5.0",
-    "prettier": "^3.2.5",
-    "prettier-plugin-astro": "^0.13.0"
+    "nuxt": "^4.7.1",
+    "vue": "^3.5.46",
+    "vue-router": "^5.5.3"
   }
 }
